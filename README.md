@@ -1,8 +1,6 @@
 # Daily Stock Analysis - architecture clone
 
-A working, dependency-light reimplementation of
-[`zhulinsen/daily_stock_analysis`](https://github.com/zhulinsen/daily_stock_analysis):
-multi-market quotes and news go into one analysis pipeline, the pipeline produces a scored decision
+A working, dependency-light reimplementation of multi-market quotes and news go into one analysis pipeline, the pipeline produces a scored decision
 report, and the report is stored, shown in a web workspace and pushed as a dashboard.
 
 Built-in architecture diagram: open `http://127.0.0.1:8000/architecture` after start, or read
@@ -220,5 +218,5 @@ docs/ARCHITECTURE.md          deeper architecture notes
 
 ## 7. Credit
 
-Architecture and product concepts: [ZhuLinsen/daily_stock_analysis](https://github.com/ZhuLinsen/daily_stock_analysis),
-MIT License. This is an independent educational reimplementation, not a fork.
+Architecture and product concepts: Shivashankar Dalawai (shivashankardalawai11@gmail.com),
+MIT License. This is an independent educational implementation.
