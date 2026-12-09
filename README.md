@@ -1,6 +1,6 @@
 # Daily Stock Analysis - architecture clone
 
-A working, dependency-light reimplementation of multi-market quotes and news go into one analysis pipeline, the pipeline produces a scored decision
+A working, dependency-light implementation of multi-market quotes and news go into one analysis pipeline, the pipeline produces a scored decision
 report, and the report is stored, shown in a web workspace and pushed as a dashboard.
 
 Built-in architecture diagram: open `http://127.0.0.1:8000/architecture` after start, or read
