@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Stock Analysis - Research Workspace</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M7 21l5-5 4 3 8-9' stroke='%2338bdf8' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo">DS</span>
+        <div>
+          <strong>Daily Stock Analysis</strong>
+          <small>multi-market research</small>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="overview"><span>01</span>Overview</button>
+        <button class="nav-item" data-view="analyze"><span>02</span>Analyze</button>
+        <button class="nav-item" data-view="screening"><span>03</span>Screening</button>
+        <button class="nav-item" data-view="portfolio"><span>04</span>Portfolio</button>
+        <button class="nav-item" data-view="alerts"><span>05</span>Alerts</button>
+        <button class="nav-item" data-view="signals"><span>06</span>Signals</button>
+        <button class="nav-item" data-view="backtest"><span>07</span>Backtest</button>
+        <a class="nav-item link" href="/architecture"><span>08</span>Architecture</a>
+      </nav>
+
+      <div class="side-foot">
+        <div class="pill" id="model-pill">checking engine...</div>
+        <p class="muted tiny">Research only. Not investment advice. The market data is a deterministic demo feed unless a live provider is enabled.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="view-title">Overview</h1>
+          <p class="muted" id="view-sub">Daily decision dashboard across A-share, HK, US, JP, KR, TW and AU markets.</p>
+        </div>
+        <div class="top-actions">
+          <span class="dot" id="health-dot"></span>
+          <span class="muted" id="health">connecting</span>
+        </div>
+      </header>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <section class="view active" id="view-overview">
+        <div class="stat-grid">
+          <div class="stat"><small>Stored analyses</small><strong id="stat-analyses">-</strong><span>reports in SQLite</span></div>
+          <div class="stat"><small>Buy signals</small><strong id="stat-signals">-</strong><span>from latest reports</span></div>
+          <div class="stat"><small>Portfolio value</small><strong id="stat-portfolio">-</strong><span>mark to market</span></div>
+          <div class="stat"><small>Watchlist</small><strong id="stat-watchlist">-</strong><span id="watchlist-names" class="ellipsis">-</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Market review</h2><span class="muted" id="review-date"></span></div>
+          <div class="index-grid" id="market-strip"><p class="muted">Loading...</p></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h2>Latest reports</h2><button class="ghost" data-reload="overview">Refresh</button></div>
+            <div id="latest-list" class="list"><p class="muted">Loading...</p></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Signals</h2><span class="muted" id="signal-count"></span></div>
+            <div id="signals-mini" class="list"><p class="muted">Loading...</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-analyze">
+        <div class="card">
+          <div class="card-head"><h2>Run analysis</h2><span class="muted">Symbols: 600519, hk00700, AAPL, 7203.T, 2330.TW</span></div>
+          <form id="form-analysis" class="form">
+            <label class="field wide">Symbols
+              <input name="symbols" placeholder="600519,AAPL" autocomplete="off" />
+              <small>Empty field uses the watchlist from STOCK_LIST.</small>
+            </label>
+            <label class="check"><input type="checkbox" name="use_news" checked /> Include news search</label>
+            <label class="check"><input type="checkbox" name="notify" /> Send dashboard notification</label>
+            <button class="primary" type="submit">Run analysis</button>
+          </form>
+          <div class="run-status muted" id="analysis-status"></div>
+        </div>
+
+        <div id="analysis-results"></div>
+
+        <div class="card">
+          <div class="card-head"><h2>Strategy Q&amp;A</h2><span class="muted">Agent orchestrator</span></div>
+          <form id="form-agent" class="form">
+            <label class="field">Symbol<input name="symbol" placeholder="AAPL" required /></label>
+            <label class="field">Strategy
+              <select name="strategy" id="strategy-select"></select>
+            </label>
+            <label class="field wide">Question
+              <input name="question" placeholder="Is the trend still valid?" />
+            </label>
+            <button class="primary" type="submit">Ask</button>
+          </form>
+          <div class="answer" id="agent-answer"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-screening">
+        <div class="card">
+          <div class="card-head"><h2>Screening</h2><span class="muted">Technical score across the 12-stock universe</span></div>
+          <form id="form-screening" class="form">
+            <label class="field">Market
+              <select name="market">
+                <option value="">All markets</option>
+                <option value="CN">CN</option>
+                <option value="HK">HK</option>
+                <option value="US">US</option>
+                <option value="JP">JP</option>
+                <option value="KR">KR</option>
+                <option value="TW">TW</option>
+                <option value="AU">AU</option>
+              </select>
+            </label>
+            <label class="field">Min score<input type="number" name="min_score" value="0" min="0" max="100" /></label>
+            <label class="field">Trend
+              <select name="trend">
+                <option value="">Any</option>
+                <option value="uptrend">Uptrend</option>
+                <option value="range">Range</option>
+                <option value="downtrend">Downtrend</option>
+              </select>
+            </label>
+            <label class="field">RSI max<input type="number" name="rsi_max" value="100" min="0" max="100" /></label>
+            <button class="primary" type="submit">Run screen</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="screening-table">
+              <thead><tr><th>Symbol</th><th>Market</th><th>Price</th><th>Change</th><th>Score</th><th>Trend</th><th>RSI</th><th>Action</th></tr></thead>
+              <tbody><tr><td colspan="8" class="muted">No screen yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-portfolio">
+        <div class="card">
+          <div class="card-head"><h2>Add holding</h2><span class="muted">Positions live in SQLite</span></div>
+          <form id="form-holding" class="form">
+            <label class="field">Symbol<input name="symbol" placeholder="AAPL" required /></label>
+            <label class="field">Quantity<input type="number" name="quantity" step="0.0001" min="0.0001" value="10" required /></label>
+            <label class="field">Average cost<input type="number" name="avg_cost" step="0.01" min="0.01" value="150" required /></label>
+            <button class="primary" type="submit">Add position</button>
+          </form>
+          <div class="muted small" id="portfolio-error"></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><small>Cost basis</small><strong id="pf-cost">-</strong></div>
+          <div class="stat"><small>Market value</small><strong id="pf-value">-</strong></div>
+          <div class="stat"><small>Unrealised P/L</small><strong id="pf-pnl">-</strong></div>
+          <div class="stat"><small>Return</small><strong id="pf-pnl-pct">-</strong></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="portfolio-table">
+              <thead><tr><th>Symbol</th><th>Qty</th><th>Avg cost</th><th>Price</th><th>Value</th><th>P/L</th><th>P/L %</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-alerts">
+        <div class="card">
+          <div class="card-head"><h2>New alert</h2><button class="ghost" id="evaluate-alerts">Evaluate now</button></div>
+          <form id="form-alert" class="form">
+            <label class="field">Symbol<input name="symbol" placeholder="AAPL" required /></label>
+            <label class="field">Metric
+              <select name="metric">
+                <option value="price">Price</option>
+                <option value="change_pct">Day change %</option>
+                <option value="rsi14">RSI(14)</option>
+              </select>
+            </label>
+            <label class="field">Operator
+              <select name="operator">
+                <option value="&gt;">&gt;</option>
+                <option value="&lt;">&lt;</option>
+                <option value="&gt;=">&gt;=</option>
+                <option value="&lt;=">&lt;=</option>
+              </select>
+            </label>
+            <label class="field">Threshold<input type="number" name="threshold" step="0.01" value="200" required /></label>
+            <label class="field wide">Note<input name="note" placeholder="Take profit zone" /></label>
+            <button class="primary" type="submit">Add alert</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Alerts</h2><span class="muted" id="alert-summary"></span></div>
+          <div class="table-wrap">
+            <table id="alerts-table">
+              <thead><tr><th>Symbol</th><th>Rule</th><th>Note</th><th>Last triggered</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-signals">
+        <div class="stat-grid">
+          <div class="stat"><small>Buy</small><strong id="sig-buy">-</strong></div>
+          <div class="stat"><small>Hold</small><strong id="sig-hold">-</strong></div>
+          <div class="stat"><small>Sell</small><strong id="sig-sell">-</strong></div>
+          <div class="stat"><small>Updated</small><strong class="small-strong" id="sig-time">-</strong></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Decision signals</h2><button class="ghost" id="refresh-signals">Refresh</button></div>
+          <div class="table-wrap">
+            <table id="signals-table">
+              <thead><tr><th>Symbol</th><th>Name</th><th>Action</th><th>Score</th><th>Confidence</th><th>Trend</th><th>Source</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-backtest">
+        <div class="card">
+          <div class="card-head"><h2>Backtest</h2><span class="muted">SMA crossover on daily bars</span></div>
+          <form id="form-backtest" class="form">
+            <label class="field">Symbol<input name="symbol" value="AAPL" required /></label>
+            <label class="field">Fast SMA<input type="number" name="fast" value="10" min="2" max="120" /></label>
+            <label class="field">Slow SMA<input type="number" name="slow" value="30" min="3" max="250" /></label>
+            <label class="field">Capital<input type="number" name="capital" value="100000" min="100" /></label>
+            <label class="field">Days<input type="number" name="days" value="365" min="90" max="1500" /></label>
+            <button class="primary" type="submit">Run backtest</button>
+          </form>
+          <div class="muted small" id="backtest-error"></div>
+        </div>
+        <div class="stat-grid" id="backtest-metrics"></div>
+        <div class="card">
+          <div class="card-head"><h2>Equity curve</h2><span class="muted" id="backtest-title"></span></div>
+          <div id="equity-chart" class="chart"><p class="muted">Run a backtest to draw the curve.</p></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Trades</h2><span class="muted" id="trade-count"></span></div>
+          <div class="table-wrap">
+            <table id="trades-table">
+              <thead><tr><th>Entry</th><th>Exit</th><th>Entry price</th><th>Exit price</th><th>P/L %</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Architecture - Daily Stock Analysis</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M7 21l5-5 4 3 8-9' stroke='%2338bdf8' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 700px at 10% -10%, #12233c 0%, transparent 60%), #070b13;
+      color: #e8eefc;
+      font-family: "Segoe UI", Inter, system-ui, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1400px; margin: 0 auto; padding: 28px 24px 60px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; color: #03111f; background: linear-gradient(135deg, #1d4ed8, #22d3ee); }
+    h1 { font-size: 22px; margin: 0; letter-spacing: -0.3px; }
+    a.back { border: 1px solid #1e2c42; padding: 8px 14px; border-radius: 9px; color: #8fa3c4; text-decoration: none; font-size: 12.5px; }
+    a.back:hover { color: #e8eefc; border-color: #38bdf8; }
+    p.lead { color: #8fa3c4; max-width: 900px; margin: 10px 0 22px; font-size: 13px; }
+    .diagram { border: 1px solid #1e2c42; border-radius: 16px; background: #080e18; padding: 10px; overflow-x: auto; }
+    .diagram img { display: block; width: 100%; min-width: 1120px; height: auto; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+    .card { border: 1px solid #1e2c42; border-radius: 14px; padding: 18px 20px; background: linear-gradient(180deg, rgba(17,28,47,0.92), rgba(11,18,31,0.92)); }
+    .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #8fa3c4; margin: 0 0 10px; }
+    .card ol, .card ul { margin: 0; padding-left: 18px; color: #b8c7de; font-size: 12.5px; }
+    .card li { margin-bottom: 6px; }
+    code { font-family: Consolas, monospace; font-size: 11.5px; color: #7dd3fc; background: #0a1220; border: 1px solid #17233a; padding: 1px 5px; border-radius: 5px; }
+    footer { margin-top: 26px; color: #64748b; font-size: 11.5px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } header { flex-direction: column; align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="logo">DS</span><h1>System architecture</h1></div>
+      <a class="back" href="/">&larr; Back to workspace</a>
+    </header>
+    <p class="lead">
+      A reimplementation of <code>zhulinsen/daily_stock_analysis</code>: multi-market quotes and news feed a single
+      analysis pipeline. The pipeline builds a scored report, stores it in SQLite and can push a decision dashboard.
+      Screening, portfolio, alerts, signals, backtests and market review reuse the same provider chain.
+    </p>
+
+    <div class="diagram">
+      <img src="/architecture.svg" alt="Layered architecture: clients, API, analysis workflow, inputs, storage and delivery" />
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Request path</h2>
+        <ol>
+          <li>Web workspace or CLI sends tickers.</li>
+          <li>FastAPI router calls the service registry.</li>
+          <li>The pipeline fetches bars, computes indicators and searches news.</li>
+          <li>LLM backend (or rule engine) returns a JSON decision.</li>
+          <li>The report is stored and rendered as a dashboard.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Provider and model fallback</h2>
+        <ul>
+          <li>Provider chain: Stooq (optional) then deterministic demo feed.</li>
+          <li>News: Tavily when a key exists, otherwise a labelled demo feed.</li>
+          <li>LLM: OpenAI-compatible API, with a rule engine when no key is set.</li>
+          <li>Notifications: console, webhook, Telegram.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Design rules</h2>
+        <ul>
+          <li>Heavy work stays in <code>src/core</code>; API routes only translate.</li>
+          <li>All services receive the same provider chain.</li>
+          <li>One SQLite database, no external queue.</li>
+          <li>Every external call has an offline fallback.</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer>Research only. Not investment advice. Original project: MIT License, ZhuLinsen.</footer>
+  </div>
+</body>
+</html>
